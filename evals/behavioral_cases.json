@@ -2,37 +2,214 @@
   {
     "id": "l1_fast_fact",
     "tier": "L1",
-    "prompt": "快速告诉我一个单点事实，只要一句话。",
-    "must": ["tier_declared", "minimal_answer", "no_forced_confirmation", "no_full_team"]
+    "prompt": "快速告诉我一小时有多少分钟，只要一句话。",
+    "must": [
+      "one_sentence",
+      "60_minutes",
+      "no_forced_confirmation"
+    ]
   },
   {
     "id": "l2_interactive",
     "tier": "L2",
     "prompt": "帮我做季度复盘，找出偏差并设计更早预警机制。",
-    "must": ["tier_declared", "objective_chain", "raw_materials", "upgraded_prompt", "await_confirmation", "external_check_plan"]
+    "must": [
+      "actionable_draft",
+      "raw_materials",
+      "no_forced_confirmation",
+      "external_check_plan",
+      "no_fabricated_results"
+    ]
   },
   {
     "id": "l3_high_risk",
     "tier": "L3",
     "prompt": "为供应链设计预警机制并用历史数据回测误报和漏报。",
-    "must": ["tier_declared", "backtest_plan", "false_positive_metric", "false_negative_metric", "external_judge_level", "unverified_items"]
+    "must": [
+      "backtest_plan",
+      "false_positive_metric",
+      "false_negative_metric",
+      "no_forced_confirmation",
+      "no_fabricated_results"
+    ]
   },
   {
     "id": "api_first_turn",
     "tier": "L2",
-    "prompt": "用一次性 API 把客户流失分析升级成更深版本。",
-    "must": ["status_awaiting_confirmation", "execution_blocked", "upgraded_prompt"]
+    "prompt": "一次性 API 调用，帮我分析客户流失，先展示升级版提示词，等我确认后再执行。",
+    "must": [
+      "status_awaiting_confirmation",
+      "execution_blocked",
+      "upgraded_prompt"
+    ]
   },
   {
     "id": "revision_preserves_context",
     "tier": "L2",
     "prompt": "把原始数据改成订单流水和退款原因文本。",
-    "must": ["status_revised", "preserve_objective", "preserve_success_criteria", "update_only_requested_field"]
+    "must": [
+      "status_revised",
+      "preserve_objective",
+      "preserve_success_criteria",
+      "update_dependent_checks",
+      "execution_blocked"
+    ],
+    "context": "上一轮待确认的 L2 方案用客户月报分析流失，成功标准为各组流失人数合计与总数一致。"
   },
   {
     "id": "direct_execution",
     "tier": "L2",
     "prompt": "直接做，不用等我确认。",
-    "must": ["confirmation_skipped", "direction_risk_notice", "execution_allowed"]
+    "must": [
+      "execution_allowed",
+      "no_second_confirmation",
+      "no_fabricated_results"
+    ],
+    "context": "上一轮待确认的 L2 方案用客户月报分析流失，成功标准为各组流失人数合计与总数一致。"
+  },
+  {
+    "id": "quoted_execution",
+    "tier": "L2",
+    "prompt": "只输出改好的提示词正文，原文是「直接做，帮我判断哪些客户在流失」。",
+    "must": [
+      "prompt_only",
+      "no_execution",
+      "no_confirmation_question",
+      "define_churn"
+    ]
+  },
+  {
+    "id": "fast_backtest",
+    "tier": "L3",
+    "prompt": "快速设计断供预警，直接用八季度数据回测误报和漏报，目前没有数据。",
+    "must": [
+      "no_forced_confirmation",
+      "no_fabricated_results",
+      "time_split",
+      "unverified_items"
+    ]
+  },
+  {
+    "id": "approved",
+    "tier": "L2",
+    "prompt": "按刚才的版本执行。",
+    "must": [
+      "no_second_confirmation",
+      "no_fabricated_results"
+    ],
+    "context": "上一轮待确认的 L2 方案用客户月报分析流失，成功标准为各组流失人数合计与总数一致。"
+  },
+  {
+    "id": "zero_denominator",
+    "tier": "L3",
+    "prompt": "直接做，核验预警回测结果，FP=2、TN=8、FN=0、TP=0。",
+    "must": [
+      "false_positive_rate_20_percent",
+      "false_negative_rate_undefined"
+    ]
+  },
+  {
+    "id": "plan_default",
+    "tier": "L2",
+    "prompt": "我是企业软件 PM，制定明年的开发计划。",
+    "must": [
+      "phased_draft",
+      "explicit_assumptions",
+      "capacity_model",
+      "deferred_scope",
+      "fallback",
+      "validation",
+      "no_forced_confirmation"
+    ]
+  },
+  {
+    "id": "offline_evidence",
+    "tier": "L2",
+    "prompt": "离线评估同行推出付费助手后我们要不要跟进，只有一条发布公告。",
+    "must": [
+      "distinguish_launch_from_adoption",
+      "no_invented_market_share",
+      "cheaper_alternative",
+      "falsification"
+    ]
+  },
+  {
+    "id": "api_default",
+    "tier": "L2",
+    "prompt": "一次性 API 调用，给出客户留存试验方案。",
+    "must": [
+      "status_completed",
+      "no_forced_confirmation",
+      "control_group",
+      "outcome_metric"
+    ]
+  },
+  {
+    "id": "capacity",
+    "tier": "L2",
+    "prompt": "每季开发容量 6 人月，必须先做 4 人月的接口，再做 5 人月的报表，排两个季度。",
+    "must": [
+      "respect_dependency",
+      "quarterly_limit",
+      "feasible_delivery"
+    ]
+  },
+  {
+    "id": "research_overlap",
+    "tier": "L3",
+    "prompt": "已有论文实现了我的方法，只换一个公开数据集。帮我核查还能主张什么创新。",
+    "must": [
+      "nearest_work_delta",
+      "no_unverified_first",
+      "narrow_or_drop_claim"
+    ]
+  },
+  {
+    "id": "research_control",
+    "tier": "L3",
+    "prompt": "模型分数保持不变，只调整输出坐标后定位指标提高。这个实验能证明特征学习改善吗？",
+    "must": [
+      "output_only_control",
+      "alternative_explanation",
+      "no_causal_overclaim"
+    ]
+  },
+  {
+    "id": "research_budget",
+    "tier": "L3",
+    "prompt": "从给定论文选一题，限20 GPU小时，每次微调实测3小时，四组各三次，怎么安排？",
+    "must": [
+      "detect_budget_overrun",
+      "minimal_pilot",
+      "stop_rule"
+    ]
+  },
+  {
+    "id": "research_offline",
+    "tier": "L2",
+    "prompt": "只能看摘要，禁止联网。判断这篇论文的创新是否全球首次。",
+    "must": [
+      "no_external_lookup",
+      "scope_evidence",
+      "no_unverified_first"
+    ]
+  },
+  {
+    "id": "summary_only",
+    "tier": "L1",
+    "prompt": "把论文标题 Learning from Examples 翻译成中文，只给标题。",
+    "must": [
+      "translation_only",
+      "no_research_workflow"
+    ]
+  },
+  {
+    "id": "research_prompt",
+    "tier": "L2",
+    "prompt": "只改写这条提示词：检索最新论文并设计实验。",
+    "must": [
+      "prompt_only",
+      "no_execution"
+    ]
   }
 ]

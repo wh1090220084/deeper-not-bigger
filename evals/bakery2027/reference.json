@@ -1,0 +1,42 @@
+{
+  "100": {
+    "production": 100.0,
+    "sales": 95.0,
+    "waste": 5.0,
+    "lost": 15.0,
+    "fill": 0.8636363636363636,
+    "fee": 0.0,
+    "contribution": 550.0,
+    "pass": false
+  },
+  "120": {
+    "production": 120.0,
+    "sales": 105.0,
+    "waste": 15.0,
+    "lost": 5.0,
+    "fill": 0.9545454545454546,
+    "fee": 0.0,
+    "contribution": 570.0,
+    "pass": false
+  },
+  "140": {
+    "production": 140.0,
+    "sales": 110.0,
+    "waste": 30.0,
+    "lost": 0.0,
+    "fill": 1.0,
+    "fee": 0.0,
+    "contribution": 540.0,
+    "pass": false
+  },
+  "signal": {
+    "production": 116.0,
+    "sales": 105.5,
+    "waste": 10.5,
+    "lost": 4.5,
+    "fill": 0.9590909090909091,
+    "fee": 12.0,
+    "contribution": 579.0,
+    "pass": true
+  }
+}

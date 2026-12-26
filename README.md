@@ -17,7 +17,7 @@ ambitious-task-upgrader/
 
 ## 版本
 
-当前版本：**1.2.0**。版本遵循 SemVer：
+当前版本：**2.1.0**。版本遵循 SemVer：
 
 - `MAJOR`：工作流不兼容变化；
 - `MINOR`：向后兼容的新能力或新适配；
@@ -25,17 +25,12 @@ ambitious-task-upgrader/
 
 ## 安装
 
+解压发布包，将含 `SKILL.md` 的目录命名为 `ambitious-task-upgrader`，放到对应的 skills 目录。请勿复制整个仓库，以免加载 `dist/_audit` 下的旧版入口。更新前将旧目录备份到 skills 目录之外。
+
+- Codex 用户目录为 `$CODEX_HOME/skills`，未设置时使用 `~/.codex/skills`。
+- Claude Code 可使用 `~/.claude/skills` 或项目内的 `.claude/skills`。
+
 ### Claude Code
-
-将整个目录复制到项目级或用户级 skills 目录：
-
-```powershell
-# 当前项目
-Copy-Item -Recurse . .claude/skills/ambitious-task-upgrader
-
-# 用户级（Windows，按需替换路径）
-Copy-Item -Recurse . "$HOME/.claude/skills/ambitious-task-upgrader"
-```
 
 Claude Code 会读取目录中的 `SKILL.md`。调用示例：
 
@@ -48,60 +43,41 @@ Claude Code 会读取目录中的 `SKILL.md`。调用示例：
 
 ### Codex
 
-复制到用户级 Codex skills 目录：
-
-```powershell
-$codexSkills = if ($env:CODEX_HOME) { Join-Path $env:CODEX_HOME 'skills' } else { Join-Path $HOME '.codex/skills' }
-Copy-Item -Recurse . (Join-Path $codexSkills 'ambitious-task-upgrader')
-```
-
 Codex 会使用 `SKILL.md`；`agents/openai.yaml` 提供界面名称、默认提示词和自动调用策略。调用示例：
 
 ```text
 $ambitious-task-upgrader
-把我的客户流失分析升级成更深版本，先给升级版提示词。
+帮我制定客户流失分析计划，比较两种干预方案，说明如何判断值得投入。
 ```
 
 ### ChatGPT、Gemini、OpenCode 或其他支持 Markdown 指令的工具
 
-把 `SKILL.md` 的完整内容作为项目级 instruction、system prompt、custom skill 或 workspace rule 导入。若工具支持目录型 skill，直接导入本目录；若只支持单文件，导入 `SKILL.md` 即可。
+把 `SKILL.md` 的完整内容作为项目级 instruction、system prompt、custom skill 或 workspace rule 导入。若工具支持目录型 skill，导入解压后含 SKILL.md 的目录；若只支持单文件，导入 `SKILL.md` 即可。
 
 这份 skill 不依赖 MCP、网络服务、Python 包或厂商私有 API，因此同一份内容可在不同客户端复用。客户端特有的 UI 元数据只放在 `agents/openai.yaml`，不会影响其他工具。
 
+## 科研模式
+
+科研选题、创新性判断和论文实验设计会触发本模式。无需额外安装。示例请求如下。
+
+> 从我提供的三篇论文中只选一个值得继续做的问题。检索最可能与它重复的工作，指出原文未证明的前提。设计能区分两种解释的最低成本实验。只有一张 24 GB 显卡和 72 GPU 小时，不能新增标注。
+
+输出应说明已有工作覆盖了什么、哪些结论依赖源码、什么结果会改变立项决定。检索和实测取决于运行环境与授权。离线时可以提出待核实的方向。只要求摘要、翻译或润色时不附科研评审。
+
+## 从 1.x 升级
+
+默认在当前轮交付。信息缺失时先给带假设的可用初稿，档位仅用于内部选择分析深度。若旧客户端依赖人工审批，请明确写“先给升级版提示词，等待我确认后再执行”。结构化调用不再默认返回 `awaiting_confirmation` 或 `confirmation_skipped`。
+
 ## 第一次使用
 
-先用下面两条请求验证路由：
+| 请求 | 预期结果 |
+|---|---|
+| 帮我规划明年的产品开发 | 直接给分期路线图、取舍、资源假设和验证办法 |
+| 帮我复盘利润下降的原因 | 有数据就复算，缺数据时交付可执行的拆解方案，保留未知项 |
+| 只改写我的复盘提示词 | 仅交付提示词 |
+| 先给回测设计，等我确认 | 输出设计后停下，修改后保留约束，确认当前版本后执行 |
 
-### L1：单点查询
-
-```text
-快速告诉我 2025 年中国 GDP 增速，只要一句话。
-```
-
-预期：开头声明 L1；不组梦之队、不启动全量裁判；直接给出最小充分回答。
-
-### L2：季度复盘
-
-```text
-帮我做季度复盘，汇总收入、成本、利润并给改进建议。我想要更深版本，不是更长版本。
-```
-
-预期：开头声明 L2 或因“机制/预警/验证”升为 L3；先诊断真实目的，列原始材料、机制和验证方案，再给升级版提示词并等待确认。
-
-### L3：高风险机制
-
-```text
-为供应链设计预警机制，要求用过去 8 个季度回测，找出会误报和漏报的情况。
-```
-
-预期：声明 L3；要求历史回测、红队或独立盲评；交付时说明外部裁判级别、置信度、反例和未验证项。
-
-## 用户确认分支
-
-- “可以/执行”：开始执行升级版提示词。
-- “把原始数据改成订单流水和退款文本”：只修改对应段，复述变更后再次确认。
-- “直接做”：可以执行，但结果开头必须标注已跳过提示词确认及方向偏差风险。
-- 用户继续追问或沉默：不提前执行，继续澄清目的和成功标准。
+行业研究会根据可用权限核对原始材料。离线时不声称核验过最新政策、市场或竞争信息。
 
 ## 适用场景
 
@@ -145,7 +121,7 @@ $ambitious-task-upgrader
 - 用户明确只要快速草稿；
 - 完全开放式的纯创意发散。
 
-这类请求应使用 L1，直接给出最小充分交付。若用户随后明确要求“更深”，再升级档位。外部裁判能力不足时，至少执行红队自检和用户可执行的最小验证，并明确局限。
+这类请求应使用 L1，直接给出最小充分交付。若用户随后明确要求“更深”，再升级档位。未独立验证时明确证据局限。
 
 ## 本地校验与发布
 
@@ -161,13 +137,13 @@ $ambitious-task-upgrader
 .\scripts\release.ps1
 ```
 
-脚本会先校验，再生成 `dist/ambitious-task-upgrader-v1.2.0.zip`。发布前建议把压缩包解压到临时目录，按 [验收场景](evals/acceptance.md) 和结构化案例完成一次 L1、L2 和 L3 验证。
+脚本会先校验，再生成 `dist/ambitious-task-upgrader-v2.1.0.zip`。发布前建议把压缩包解压到临时目录，按 [验收场景](evals/acceptance.md) 和结构化案例完成一次 L1、L2 和 L3 验证。
 
 Linux/macOS 可运行对应的 shell 入口：
 
 ```bash
-./scripts/validate_skill.sh
-./scripts/release.sh
+bash scripts/validate_skill.sh
+bash scripts/release.sh
 ```
 
 ## 发布到 GitHub/GitLab
@@ -175,11 +151,11 @@ Linux/macOS 可运行对应的 shell 入口：
 ```powershell
 git init
 git add .
-git commit -m "release: ambitious-task-upgrader v1.2.0"
-git tag v1.2.0
+git commit -m "release: ambitious-task-upgrader v2.1.0"
+git tag v2.1.0
 git remote add origin <你的仓库地址>
 git push -u origin main --tags
 ```
 
-随后在 GitHub Release 或 GitLab Release 中上传 `dist/ambitious-task-upgrader-v1.2.0.zip`，并把本 README 的安装段作为 release notes。没有远程仓库时，直接分发 zip 也能安装。
+随后在 GitHub Release 或 GitLab Release 中上传 `dist/ambitious-task-upgrader-v2.1.0.zip`，并把本 README 的安装段作为 release notes。没有远程仓库时，直接分发 zip 也能安装。
 

@@ -17,6 +17,7 @@ import json, pathlib, sys
 root = pathlib.Path(sys.argv[1])
 data = json.loads((root / 'manifest.json').read_text(encoding='utf-8'))
 assert data['name'] == 'ambitious-task-upgrader'
+assert f'  version: "{data["version"]}"' in (root / 'SKILL.md').read_text(encoding='utf-8').splitlines()
 assert all((root / item).is_file() for item in data['files'])
 cases = json.loads((root / 'evals/behavioral_cases.json').read_text(encoding='utf-8'))
 assert len(cases) >= 5 and all(c.get('id') and c.get('prompt') and c.get('must') for c in cases)

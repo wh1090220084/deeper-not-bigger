@@ -1,8 +1,8 @@
 {
   "name": "ambitious-task-upgrader",
-  "version": "1.2.0",
+  "version": "2.1.0",
   "title": "Ambitious Task Upgrader",
-  "description": "Upgrade tasks into deeper versions with purpose, mechanisms, raw evidence, and independent validation.",
+  "description": "Deliver decision-ready drafts with evidence, trade-offs, alternatives, and checks, including prior work and falsifiable research designs.",
   "entrypoint": "SKILL.md",
   "license": "MIT",
   "compatibility": ["Claude", "Codex", "ChatGPT", "Gemini", "OpenCode", "Other"],

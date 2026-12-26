@@ -25,6 +25,7 @@ if ($text -notmatch 'confirmation') { throw 'Missing explicit confirmation rule.
 $data = Get-Content -Raw -Encoding utf8 -LiteralPath $manifest | ConvertFrom-Json
 if ($data.name -ne 'ambitious-task-upgrader') { throw 'manifest name does not match.' }
 if ($data.version -notmatch '^\d+\.\d+\.\d+$') { throw 'manifest version must use SemVer.' }
+if ($text -notmatch ('(?m)^  version: "' + [regex]::Escape($data.version) + '"\s*$')) { throw 'Skill and manifest versions differ.' }
 foreach ($relative in $data.files) {
     if (-not (Test-Path -LiteralPath (Join-Path $Root $relative))) { throw "manifest file is missing: $relative" }
 }

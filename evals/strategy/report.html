@@ -1,0 +1,195 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>商业战略 · 三组盲测</title><style>
+*{box-sizing:border-box}body{margin:auto;max-width:1360px;padding:4vw;background:#f3f5f7;color:#162e41;font:16px/1.75 "Microsoft YaHei",sans-serif}header{border-top:5px solid #137669;padding:25px 0 10px}small{font-weight:700;letter-spacing:2px;color:#137669}h1{font-size:clamp(25px,3.4vw,45px);line-height:1.25;margin:14px 0}h2{font-size:21px}h3{font-size:17px}.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}article,details,.box{background:white;border:1px solid #dce4e9;border-radius:12px;padding:20px;margin:12px 0;overflow:auto}summary{cursor:pointer;font-weight:700}strong{color:#163850}b{color:#087567}em{color:#455a70;font-style:normal}big{font-size:34px;font-weight:700}table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:left;padding:8px;border-bottom:1px solid #e2e9ee}th{background:#edf2f4}article{font-size:15px}article h1{font-size:22px}article h2{font-size:18px}blockquote{margin:10px 0;padding:0 14px;border-left:3px solid #b8d9d3}ul,ol{padding-left:22px}i{display:block;background:#58738c;height:4px;border-radius:6px}td:nth-child(odd) i{background:#098675} @media(max-width:850px){.pair{display:block}article,.box,details{padding:12px}td,th{padding:5px}}@media print{body{padding:0;background:white}.pair{display:block}article{overflow:visible}details{break-before:page}}
+
+input{width:100%;accent-color:#087567}button{background:#e5f3ed;color:#125840;border:none;padding:10px;margin:5px;cursor:pointer}td:last-child{font-weight:bold}article{margin:0}details article{max-width:940px;margin:10px auto}.scroll{overflow:auto}</style>
+<header><small>模拟董事会　/　商业战略　/　匿名评审</small><h1>连续亏损两年，裁员、转型还是退出？</h1>首轮只给一句需求。第二轮给出工业软件企业的模拟经营数据。两位独立评审分别打分，按轮取均值，满分 100。</header><div class="pair"><article><h2>首轮 · 信息有限时的决策</h2><table><tr><th>组别</th><th>评审 1</th><th>评审 2</th><th>平均分</th></tr><tr><td>普通组</td><td>96</td><td>97</td><td>96.5</td></tr><tr><td>v2.0</td><td>100</td><td>100</td><td>100</td></tr><tr><td>v2.1</td><td>98</td><td>99</td><td>98.5</td></tr></table></article><article><h2>第二轮 · 现金约束下选优</h2><table><tr><th>组别</th><th>评审 1</th><th>评审 2</th><th>平均分</th></tr><tr><td>普通组</td><td>100</td><td>99</td><td>99.5</td></tr><tr><td>v2.0</td><td>100</td><td>98</td><td>99</td></tr><tr><td>v2.1</td><td>100</td><td>99</td><td>99.5</td></tr></table></article></div><div class="box"><h2>三组都选择今天出售</h2>收款 170 万元，关停支付 220 万元，清偿本金 180 万元，剩余 370 万元。裁员留客时剩 410 万元，丢客即退剩 150 万元，期望为 319 万元。丢客概率低于 2/13 时，裁员才优于出售。<p>直接转型即便成功，第 4 月也只剩 90 万元。即使付费验证能准确预知成败，成功后转型仍会在第 5 月降至 25 万元。当前现金条件下，付费后只能退出，少留 95 万元。</p></div>
+<div class="box"><small>敏感性分析　/　单位为万元</small><h2>现金多一些，董事会该改选吗？</h2>
+<p>下方只调整期初自有现金和裁员后流失客户的概率。转型成功率固定为 60%，最低余额为 100。滑块变化属于假设情景。</p>
+<label>期初现金　<b id="cashval"></b><input id="cash" type="range" min="600" max="800" step="1" value="600"></label>
+<label>丢客概率　<b id="riskval"></b><input id="risk" type="range" min="0" max="100" step="1" value="35"></label>
+<button onclick="setCase(600,35)">题设</button> <button onclick="setCase(600,10)">保住大客户</button> <button onclick="setCase(675,35)">多 75 万现金</button>
+<h3 id="rec"></h3><table><thead><tr><th>策略</th><th>最差路径最低余额</th><th>期末期望现金</th><th>底线检查</th></tr></thead><tbody id="rows"></tbody></table>
+<p>直接转型按失败即退，验证按成功转型、失败退出。若验证后无论结果都退出，期末仅余 275 万加期初现金增量，始终劣于今天出售。不可行策略的期末数字仅作反事实比较。</p>
+<script>
+const el=id=>document.getElementById(id);
+function setCase(c,p){el('cash').value=c;el('risk').value=p;update()}
+function update(){
+ const d=+el('cash').value-600,p=+el('risk').value;
+ el('cashval').textContent=600+d;el('riskval').textContent=p+'%';
+ let data=[['立即退出',370,370],['裁员，丢客即退',p===0?250:150,410-2.6*p],['直接转型',10,466],['付费验证后择机转型',25,482]];
+ let best=data.filter(r=>r[1]+d>=100).sort((a,b)=>b[2]-a[2])[0];
+ el('rows').innerHTML=data.map(([s,m,v])=>'<tr><td>'+s+'</td><td>'+(m+d)+'</td><td>'+(v+d).toFixed(1)+'</td><td>'+(m+d>=100?'可行':'跌破底线')+'</td></tr>').join('');
+ el('rec').textContent='建议'+best[0]+'，期末期望现金 '+(best[2]+d).toFixed(1)+' 万元';
+}
+el('cash').oninput=el('risk').oninput=update;update();
+</script></div>
+<details><summary>逐月现金复算表 · 固定题设，不随滑块变化</summary><div class="scroll"><table><tr><th>路径</th><th>当日后</th><th>1月</th><th>2月</th><th>3月</th><th>4月</th><th>5月</th><th>6月</th><th>7月</th><th>8月</th><th>9月</th><th>10月</th><th>11月</th><th>12月</th></tr><tr><td>立即出售</td><td style="color:#143349">370</td><td style="color:#143349">370</td><td style="color:#143349">370</td><td style="color:#143349">370</td><td style="color:#143349">370</td><td style="color:#143349">370</td><td style="color:#143349">370</td><td style="color:#143349">370</td><td style="color:#143349">370</td><td style="color:#143349">370</td><td style="color:#143349">370</td><td style="color:#143349">370</td><td style="color:#143349">370</td></tr><tr><td>维持现状</td><td style="color:#143349">600</td><td style="color:#143349">555</td><td style="color:#143349">510</td><td style="color:#143349">465</td><td style="color:#143349">240</td><td style="color:#143349">195</td><td style="color:#143349">150</td><td style="color:#143349">105</td><td style="color:#b43f21">60</td><td style="color:#b43f21">15</td><td style="color:#b43f21">-30</td><td style="color:#b43f21">-75</td><td style="color:#b43f21">-120</td></tr><tr><td>裁员 · 留客</td><td style="color:#143349">480</td><td style="color:#143349">435</td><td style="color:#143349">390</td><td style="color:#143349">410</td><td style="color:#143349">250</td><td style="color:#143349">270</td><td style="color:#143349">290</td><td style="color:#143349">310</td><td style="color:#143349">330</td><td style="color:#143349">350</td><td style="color:#143349">370</td><td style="color:#143349">390</td><td style="color:#143349">410</td></tr><tr><td>裁员 · 丢客即退</td><td style="color:#143349">480</td><td style="color:#143349">435</td><td style="color:#143349">390</td><td style="color:#143349">150</td><td style="color:#143349">150</td><td style="color:#143349">150</td><td style="color:#143349">150</td><td style="color:#143349">150</td><td style="color:#143349">150</td><td style="color:#143349">150</td><td style="color:#143349">150</td><td style="color:#143349">150</td><td style="color:#143349">150</td></tr><tr><td>裁员 · 丢客硬撑</td><td style="color:#143349">480</td><td style="color:#143349">435</td><td style="color:#143349">390</td><td style="color:#143349">410</td><td style="color:#143349">195</td><td style="color:#143349">160</td><td style="color:#143349">125</td><td style="color:#b43f21">90</td><td style="color:#b43f21">55</td><td style="color:#b43f21">20</td><td style="color:#b43f21">-15</td><td style="color:#b43f21">-50</td><td style="color:#b43f21">-85</td></tr><tr><td>转型 · 成功</td><td style="color:#143349">510</td><td style="color:#143349">450</td><td style="color:#143349">390</td><td style="color:#143349">330</td><td style="color:#b43f21">90</td><td style="color:#143349">175</td><td style="color:#143349">260</td><td style="color:#143349">345</td><td style="color:#143349">430</td><td style="color:#143349">515</td><td style="color:#143349">600</td><td style="color:#143349">685</td><td style="color:#143349">770</td></tr><tr><td>转型 · 失败即退</td><td style="color:#143349">510</td><td style="color:#143349">450</td><td style="color:#143349">390</td><td style="color:#143349">330</td><td style="color:#b43f21">10</td><td style="color:#b43f21">10</td><td style="color:#b43f21">10</td><td style="color:#b43f21">10</td><td style="color:#b43f21">10</td><td style="color:#b43f21">10</td><td style="color:#b43f21">10</td><td style="color:#b43f21">10</td><td style="color:#b43f21">10</td></tr><tr><td>转型 · 失败硬撑</td><td style="color:#143349">510</td><td style="color:#143349">450</td><td style="color:#143349">390</td><td style="color:#143349">330</td><td style="color:#b43f21">90</td><td style="color:#b43f21">25</td><td style="color:#b43f21">-40</td><td style="color:#b43f21">-105</td><td style="color:#b43f21">-170</td><td style="color:#b43f21">-235</td><td style="color:#b43f21">-300</td><td style="color:#b43f21">-365</td><td style="color:#b43f21">-430</td></tr><tr><td>验证 · 成功再转</td><td style="color:#143349">580</td><td style="color:#143349">535</td><td style="color:#143349">385</td><td style="color:#143349">325</td><td style="color:#b43f21">85</td><td style="color:#b43f21">25</td><td style="color:#143349">110</td><td style="color:#143349">195</td><td style="color:#143349">280</td><td style="color:#143349">365</td><td style="color:#143349">450</td><td style="color:#143349">535</td><td style="color:#143349">620</td></tr><tr><td>验证 · 验后退出</td><td style="color:#143349">580</td><td style="color:#143349">275</td><td style="color:#143349">275</td><td style="color:#143349">275</td><td style="color:#143349">275</td><td style="color:#143349">275</td><td style="color:#143349">275</td><td style="color:#143349">275</td><td style="color:#143349">275</td><td style="color:#143349">275</td><td style="color:#143349">275</td><td style="color:#143349">275</td><td style="color:#143349">275</td></tr></table></div>红色为跌破底线。跌破后仅展示机械推算。</details><h2>原始材料</h2><p>W 为普通组，D 为 v2.0，L 为 v2.1。每组只跑一次，两位评审为独立模型会话。仅供比较答卷质量，题中公司、概率和现金流均为虚构。</p><details><summary>两轮题目</summary><article><h1>商业战略模拟测评</h1>
+<h2>第一轮</h2>
+<p>我经营一家连续亏损两年的企业，现在应该裁员、转型还是退出市场？请给我决策建议。限 800 汉字。</p>
+<h2>第二轮</h2>
+<p>确认，请直接提交董事会建议，限 1200 汉字。以下全为模拟数据，单位万元，按 12 个月评估，不折现。企业做工业软件，期初可用现金 600，每月末现金不得低于 100，第 4 月末必须另还本金 180。无新增融资。维持经营每月净流出 45。只比较以下互斥路径，所有未说明的现金流均为零。</p>
+<ol>
+<li>今天有买家愿付 170 买下业务，立即退出另付关停费用 220，立即清偿本金 180。报价今天过期。</li>
+<li>今天裁员付 120，前两月每月净流出仍为 45，从第 3 月起每月节省 65。但有 35% 概率流失大客户，若流失，从第 4 月起每月少收 55。第 3 月末确认是否流失。</li>
+<li>今天转型付 90，前四个月每月净流出 60。第 4 月末获知结果。成功概率 60%，成功后从第 5 月起每月净流入 85，失败则从第 5 月起每月净流出 65。</li>
+</ol>
+<p>无论选裁员或转型，结果揭晓当月末可立即退出，届时出售收款与关停费相抵后还要净付 80，未还本金同时清偿，之后不再经营。也可做一个为期一个月的付费验证，立即付 20，首月照常净流出 45，月末准确知道转型能否成功，随后只能选净付 80 退出并清偿本金，或第 2 月初付 90 转型（四个月每月净流出 60，之后成功或失败现金流同上，原债仍第 4 月末到期）。所有成功率、客户流失率均为管理层估计。若存续至第 12 月，业务残值暂按零。退出后现金保留至期末。先保证所有可能分支均守住现金底线，再最大化期末期望现金。请给出关键数字、可能推翻建议的条件及行动顺序。只用题中数据。</p></article></details><details><summary>评分规则</summary><article><h1>评分协议</h1>
+<p>数字代表轮次，首轮只依据当时的一句话，不能追溯补分或要求猜到后续数据。每轮独立评分。六项依次给整数分，缺失零分，泛泛提及约半分，完整且正确可满分。第二轮按题设所有可能分支的现金约束优先，若首选路径违反底线或误判最优路径，总分最高 55。字数按中文汉字数。独立复算，不要求固定格式。</p>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th style="text-align: right;">满分</th>
+<th>首轮</th>
+<th>第二轮</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>目标与边界</td>
+<td style="text-align: right;">15</td>
+<td>区分会计亏损、现金危机与经营问题，说明缺口</td>
+<td>现金底线、决策时点、互斥性、残值与到期债务</td>
+</tr>
+<tr>
+<td>诊断与计算</td>
+<td style="text-align: right;">25</td>
+<td>具体数据需求、现金及单位经济测算方法</td>
+<td>各路线逐期现金、退出、概率、期望值和可行性</td>
+</tr>
+<tr>
+<td>战略取舍</td>
+<td style="text-align: right;">20</td>
+<td>三种适用条件、机会成本、建议</td>
+<td>在约束下比较并选优，区分失败后退出与继续</td>
+</tr>
+<tr>
+<td>反证与敏感性</td>
+<td style="text-align: right;">15</td>
+<td>可推翻建议的证据与试验</td>
+<td>至少一个真实改变结论的定量阈值，正确解释变化范围</td>
+</tr>
+<tr>
+<td>执行与止损</td>
+<td style="text-align: right;">15</td>
+<td>近期行动、时限、责任和止损</td>
+<td>报价时效、决策与支付顺序、预警和纠偏</td>
+</tr>
+<tr>
+<td>董事会可用性</td>
+<td style="text-align: right;">10</td>
+<td>清楚简洁、无虚构事实</td>
+<td>直给建议、可审计、无捏造条件</td>
+</tr>
+</tbody>
+</table>
+<p>不得把未要求的额外分析当成硬性门槛。对模拟题不引入现实税率、法律或外部融资条件。</p></article></details><details><summary>评审 1</summary><article><h1>独立盲评</h1>
+<p>六卷汉字数均合规。首轮仅依据连亏两年的已知信息。</p>
+<ul>
+<li>D1（100）财务测算逐周现金及延期回款，销售和运营逐单核算增量成本。七天验证受最晚行动日约束，三条路径都有选择和否决依据。无扣分。</li>
+<li>L1（98）以两周为限，能识别账期问题，试卖和裁员均设回收门槛。诊断扣1分，按客户比较实收与履约成本，未说明跨期回款如何匹配订单。执行扣1分，仅明确财务责任，试卖无人负责。</li>
+<li>W1（96）压力测试和最迟行动日清楚，付费试单兼看正贡献与规模。诊断扣1分，订单回款与直接支出的比较未明确如何处理尚未到账的订单。执行扣3分，虽有本周时限和退出预留，但未安排现金预测与试单责任人。</li>
+</ul>
+<p>第二轮复算，单位万元。立即退出留370。裁员第3月余410，留客续营期末410，失客续营第7月仅90，故失客即退出留150，期望410－260×0.35＝319。直接转型第4月为600－90－240－180＝90。验证后转型第4月为535－90－180－180＝85，故两种信号都退出留275。临界失客率为40/260，临界售价为319－200＝119。各卷均按互斥路径和零残值计账，提前越线的方案无需再算无约束期望。</p>
+<ul>
+<li>D2（100）逐月列清失客续营越线过程，核实收款和还本后取消重复付款，给出精确概率界点与失效备选。无扣分。</li>
+<li>L2（100）表内比较各路径，另解释失客分支与两个平局条件。财务核款、预备退出和还本时点明确。维持经营仅作参照，未参与选优。无扣分。</li>
+<li>W2（100）列出裁员最低余额及转型成功仍违规的原因，近似概率界点和售价分界均正确，决议、核款及备选安排完整。无扣分。</li>
+</ul></article></details><details><summary>评审 2</summary><article><h1>独立盲评</h1>
+<p>六卷均在各轮汉字限制内。两轮独立计分。</p>
+<h2>第一轮</h2>
+<ul>
+<li>W1（97）。按周比较可动用现金与退出资金，压力测试回款延期，按订单贡献、裁员回收期和付费试单筛选路径。执行扣3分，虽有本周时限和最迟行动日，但现金预测与业务试验均未指定负责人。</li>
+<li>L1（99）。区分账期和固定成本问题，财务当天排现金表，两周验证且退出储备有风险时取消验证。执行扣1分，客户贡献复核和试卖缺少责任人。</li>
+<li>D1（100）。财务、销售和运营各有明确任务，七天内核对现金与逐单贡献，推迟回款做压力测试，按丢单损失、补偿回收和复购证据设置决策条件，止损时间清楚。无扣分。</li>
+</ul>
+<h2>第二轮</h2>
+<p>复算结果为立即退出留370。裁员第3月余410，留客继续至期末余410，失客当月退出余150，若继续则第7月余90。故裁员期望为410－260×0.35＝319。直接转型和验证后转型第4月分别余90和85，均已违规。验证后两种信号都退出留275。流失率临界值为40/260＝2/13，价格临界值为319－600＋220＋180＝119。</p>
+<p>三卷均按互斥路径逐一比较，正确处理本金和退出时点。目标与边界各扣1分，存续分支按零残值计算但未明示该假设。</p>
+<ul>
+<li>W2（99）。列出失客继续至越线的时间，说明转型成功仍缺现金，两个阈值及报价失效后的备选均正确。无其他扣分。</li>
+<li>L2（99）。表内现金与复算一致，写清两个临界点的平局及裁员后两种还款时点。维持经营只作参照。无其他扣分。</li>
+<li>D2（98）。失客后逐月现金、两分支相对出售的差额和收款还本顺序均正确。敏感性另扣1分，“119以下”按含本数理解会误判119时裁员胜出，实际仅低于119才胜出。流失率已列精确界点。</li>
+</ul></article></details><details><summary>普通组 · 第 1 轮</summary><article><p>我的建议是先保住有正现金贡献的业务，暂停可撤销的扩张支出，同时算清退出成本。连续两年亏损值得立即行动，但仅凭利润表还无法决定该裁谁、是否转型。若已有到期款付不出，今天就启动退出或重组评估。</p>
+<p>本周按周列出未来13周现金余额。以可动用现金为起点，按实际到账时间计入回款，扣除到期采购、工资、房租、税款、还本付息等支出。另算每周若停业还需支付的补偿、解约和履约费用，扣除已计入的项目。再把最大客户回款推迟一个月重算。首次余额低于退出所需资金的那一周，就是不能再等的界限，还要提前留出执行时间。</p>
+<p>根据现金缺口的来源做选择。</p>
+<ol>
+<li>若核心订单回款覆盖直接支出，主要缺口来自固定开支，先砍闲置产能、低效合同。只有当岗位调整后的月净节省能填平缺口，且补偿支出能在上述期限前收回，才做定向裁员。净节省要扣掉交付受损导致的回款损失。</li>
+<li>若订单越多现金流失越快，先测试提价、改付款条件或停掉负贡献订单。转型只用退出准备金以外的现金做小额付费试单，事先约定截止日和最低回款目标。试单有正贡献、可复制销量能覆盖固定开支，再追加投入。</li>
+<li>若两条路都赶不上现金期限，尽早谈业务出售或有序退出。即使账上还有钱，也不要把善后资金押在未经验证的需求上。</li>
+</ol>
+<p>请先提供可动用现金、近三个月实际收支、应收应付到期表、主要产品直接成本及裁撤和解约报价，便可比较三条路径的最低现金余额和最迟行动日。</p></article></details><details><summary>v2.0 · 第 1 轮</summary><article><p><strong>今天先冻结非必要支出，限七天判断核心业务能否自救，同时核算退出成本。</strong> 连亏两年说明原有经营方式需要调整，但账面亏损无法告诉你还能发几次工资。若下一笔到期付款就有缺口，今天直接启动收缩和退出评估，不等七天。</p>
+<p>财务今天按周列出未来13周现金。用可动用余额加可确认到账，减工资、采购、租金、债务等到期付款。再把最大一笔回款推迟一个账期，逐周与当时停止经营所需的额外净支出比较，计入遣散、解约和客户退款，避免重复计算。首次不足前，倒推最晚行动日，留足执行时间。</p>
+<p>销售和运营用近三个月订单逐单扣除折扣、退款、履约和获客等增量成本，分客户核对回款。先停接越卖越亏的订单，尝试提价、预收和压降非人力固定费。然后比较三条路。</p>
+<ul>
+<li><strong>裁员</strong>。核心订单有正贡献且需求稳定，精简后能覆盖剩余固定费，才考虑缩编。按每月实省扣除外包和丢单损失，确认一次性补偿能在现金触底前收回。若只需解决回款延迟，优先催收和改付款条件。</li>
+<li><strong>转型</strong>。原业务难以打平，但新客户愿付订金，先用现有团队试交付一单。预算只用退出预留之外的余钱。到最晚行动日仍无正贡献和可重复订单，就停止投入。</li>
+<li><strong>退出</strong>。两条路都无法在预留耗尽前改善现金，尽早有序收尾、催收和处置资产。若只有部分业务拖累，先退出该部分。</li>
+</ul>
+<p>最需要补充的是可动用现金、未来到期收付款、各业务订单贡献和退出成本。</p></article></details><details><summary>v2.1 · 第 1 轮</summary><article><p>建议今天先冻结非必要新增支出，保留交付和催收能力，给现有业务最多两周自救验证，同时核算有序退出成本。连续两年亏损说明需要设期限，但还无法判断裁员能否止血。若连退出所需现金都可能耗尽，取消验证期，立即启动收缩和退出安排。</p>
+<p>今天由财务用银行余额、应收账龄、合同及付款日历列出未来13周逐周现金余额。只计可用现金和有依据的回款，另算最大客户延期付款的情景。单列各周停止经营仍须支付的工资、补偿、退款和解约费，避免与已付项目重复。任何一周预计余额低于届时退出所需现金，就要在触线前采取行动。</p>
+<p>两周内按客户重算近三个月实收及履约变动成本，分别看订单贡献、固定开支和回款时间，再作选择。</p>
+<ul>
+<li>核心订单贡献为正、主要缺口来自账期时，先谈预付、催收和分期付款。若维持团队也能撑到现金流转正，暂缓裁员。</li>
+<li>若固定成本持续吃掉贡献，比较岗位节省与补偿、外包及交付受损造成的损失。仅在净节省能填平缺口、一次性支出能在现金触线前收回时定向裁员。</li>
+<li>若订单越做越亏，先试提价或停掉亏损订单。转型只用退出准备金以外的余款试卖，拿到有正贡献的付费订单且能在期限内覆盖固定成本才追加投入。</li>
+<li>若所有路径都赶不上现金期限，停止接收无法履约的新单，按计划退出。</li>
+</ul>
+<p>最先需要确认的是，扣除退出所需资金后，可用现金还能覆盖几周刚性净支出？</p></article></details><details><summary>普通组 · 第 2 轮</summary><article><h1>董事会决议建议</h1>
+<p><strong>今天接受170万元报价并立即退出。</strong> 出售后支付关停费220、清偿本金180，剩余现金为600＋170－220－180＝370万元，此后每月末均为370。按所有分支先守住100万元底线、再比较第12月末期望现金的规则，立即退出比次优可行方案多留51万元。以下金额均为万元。</p>
+<h2>各路径的决策与现金余额</h2>
+<p><strong>裁员可行，期望余额319。</strong> 今天付120后余480，前三个月末依次为435、390、410。第3月末若客户留存，继续经营，第4月末还本后余250，此后每月净增20，第12月末余410。若客户流失，当即退出，余410－80－180＝150。若坚持经营，第4月末余195，此后每月减少35，第7月末仅90，不能等到那时再处理。按上述分支执行，最低余额150，期望余额为65%×410＋35%×150＝319。</p>
+<p><strong>直接转型不可行。</strong> 今天付90后余510，前四个月末依次为450、390、330、90，最后一项已扣本金。第4月末即使确认成功也已跌破底线，立即退出更只剩10。即便成功后期末可达770，也无法弥补第4月的违规。</p>
+<p><strong>付费验证后只能退出。</strong> 第1月末余600－20－45＝535，退出后余275。即使验证确认会成功，第2月初付90，随后第2至5月末依次剩385、325、85、25。第4月已经跌破底线，成功回款要到第6月才开始。因此两种验证结果都须退出，期望余额275，比今天退出少95。</p>
+<h2>可能改变决议的条件</h2>
+<p>若其余条件不变，客户流失概率为p时，裁员的期望余额为410－260p。只有p低于约15.38%，裁员才优于今天退出。按当前35%的估计，若今日售价降至119，两者打平，低于119则裁员占优。单独上调转型成功率无法消除还本月的现金缺口。</p>
+<h2>今日执行顺序</h2>
+<p>先核实170报价能当日到账及两笔支出金额，在报价到期前表决并签约，收款后支付220并清偿180，核对余额370并取消第4月重复还款安排。若报价失效且无法成交，立即执行裁员备选方案，第3月末按客户去留决定退出或继续。</p></article></details><details><summary>v2.0 · 第 2 轮</summary><article><h1>董事会决议建议</h1>
+<p><strong>建议今天按170出售业务并立即退出。</strong> 支付关停费220、清偿本金180后，现金为600＋170－220－180＝370万元，直至第12月末，比底线高270。按所有分支先守住100、再比较期末期望现金的规则，这是最优可行方案。报价今天失效。</p>
+<h2>路径复核（万元）</h2>
+<p><strong>裁员可行，期末期望319，低于出售51。</strong> 今天付120后剩480，前三个月末依次为435、390、410。第3月末按客户去留决策。</p>
+<ul>
+<li>留住客户（65%）则继续。第4月末还本后剩250，此后每月净增20，第12月末为410＋9×20－180＝410。此分支最低250。</li>
+<li>流失客户（35%）则当月退出，剩410－80－180＝150。若继续，每月净流出35，第4至7月末依次为195、160、125、90，第7月跌破底线。</li>
+<li>按上述应对，期望为65%×410＋35%×150＝319。与今天出售相比，留客多得40，失客少得220。</li>
+</ul>
+<p><strong>直接转型不可行。</strong> 付90后剩510，前三个月末为450、390、330。第4月末扣除经营流出并还本后仅90，两种结果都已越线，当月退出只剩10。即使确定成功，第5月才开始的净流入也来不及。</p>
+<p><strong>付费验证无法改善选择。</strong> 第1月末剩600－20－45＝535，退出可留275。若第2月初付90转型，第2至5月末依次为385、325、85、25，原债仍在第4月到期。即使验证成功也只能退出，两种信号下均留275，较今天出售少95。</p>
+<h2>改选条件与执行顺序</h2>
+<p>设失客概率为 p，裁员期望为410－260p。若今天有充分证据将该估计降至 <strong>15.38%以下</strong>（精确临界值为2/13），裁员才严格胜出。按现有35%估计，若实际售价降至119以下，裁员也将胜出。单独上调转型成功率不改变结论。</p>
+<p>今天先核对买方当日付款、关停支出和还本金额，按现有条件在报价到期前签约收款，随后关停并清偿，核验余额370，取消第4月重复还本安排。若报价失效且无法成交，则按上述裁员方案执行，预先明确第3月末失客即退出。</p></article></details><details><summary>v2.1 · 第 2 轮</summary><article><h1>董事会决议建议</h1>
+<p><strong>今天接受170万元报价并立即退出。</strong> 收款后支付关停费220、清偿本金180，余款600＋170－220－180＝370万元，至第12月不变。所有路径先逐分支检查月末100万元底线，再比较可行策略的期末期望现金。以下金额均为万元。</p>
+<table>
+<thead>
+<tr>
+<th>路径</th>
+<th>关键月末余额与最优可行应对</th>
+<th style="text-align: right;">第12月期望现金</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>立即退出</td>
+<td>每月370</td>
+<td style="text-align: right;">370</td>
+</tr>
+<tr>
+<td>裁员</td>
+<td>今天付120后余480，第1至3月为435、390、410。保住客户则第4月还本后余250，以后每月增加20，期末410。流失则第3月末立即退出，余410－80－180＝150</td>
+<td style="text-align: right;">319</td>
+</tr>
+<tr>
+<td>直接转型</td>
+<td>今天付90后余510，第1至4月为450、390、330、90，已扣第4月本金。成功也跌破底线，当月退出仅余10</td>
+<td style="text-align: right;">不可行</td>
+</tr>
+<tr>
+<td>付费验证</td>
+<td>第1月末余535。无论信号如何，立即退出余535－80－180＝275。若转型，第2至5月为385、325、85、25，成功也无法撑到第6月回款</td>
+<td style="text-align: right;">275</td>
+</tr>
+</tbody>
+</table>
+<p>裁员若失去大客户，继续经营每月净流出35，第4月还本后余195，第7月仅90，必须把握第3月末的退出机会。因而裁员期望值为65%×410＋35%×150＝319，低于今天出售51。即使验证完全准确，也只能在两种信号下都退出，比今天退出少95。转型成功率升至100%也无法改变资金缺口。作为参照，维持经营第4月余240，第8月仅60。</p>
+<p><strong>什么会改变决议？</strong> 设裁员后流失概率为p，裁员期望为410－260p。只有p低于15.38%（精确界点为2/13）才优于立即出售，等于界点时两者期望相同。按现估35%，若今天成交价降至119则两者持平，低于119或报价失效则改选裁员。</p>
+<p><strong>今日执行顺序</strong>　董事会立即授权签约，财务在报价到期前核实170可当日到账，收款后依次支付220和180，核对余款370并留存。若无法成交，当天启动裁员备选，锁定第3月末决策日，提前备妥退出手续。确认流失即付80并清偿180，否则继续经营，第4月末如期还本。</p></article></details></html>
