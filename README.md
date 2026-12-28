@@ -146,16 +146,3 @@ bash scripts/validate_skill.sh
 bash scripts/release.sh
 ```
 
-## 发布到 GitHub/GitLab
-
-```powershell
-git init
-git add .
-git commit -m "release: ambitious-task-upgrader v2.1.0"
-git tag v2.1.0
-git remote add origin <你的仓库地址>
-git push -u origin main --tags
-```
-
-随后在 GitHub Release 或 GitLab Release 中上传 `dist/ambitious-task-upgrader-v2.1.0.zip`，并把本 README 的安装段作为 release notes。没有远程仓库时，直接分发 zip 也能安装。
-
